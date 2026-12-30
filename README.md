@@ -10,15 +10,12 @@ It is not a security lock. A determined kid, the power button or a gesture it do
 
 ## Current capabilities
 
-- Keeps a list of apps to launch, in a window whose height you can change and that is remembered
-- Asks the launched app to go full screen
-- Stays open behind the app, with a button to quit it
+- Keeps a list of apps that can be launched
+- Launches the app in full screen
 - Blocks Command and Control shortcuts, Fn/Globe combinations, Esc, F3, F4, F11 and media keys
-- Blocks clicks in the top strip of the screen (menu bar and window buttons)
-- Keeps the pointer out of screen corners
-- Turns off "Swipe between full-screen applications" during a session, then restores it
-- Exits on a 3-second Esc hold, with an on-screen countdown
-- On exit, closes the app it opened; apps that were already open stay open unless you use the quit button
+- Turns off "Swipe between full-screen applications" during a session
+- Parents can escape with a 3-sec Esc hold
+- On exit, closes the app it opened; restores all blocked keys
 
 ## Requirements
 
