@@ -8,7 +8,7 @@ It is not a security lock. A determined kid, the power button or a gesture it do
 
 ## Current capabilities
 
-- Keeps a list of apps to launch
+- Keeps a list of apps to launch, in a window whose height you can change and that is remembered
 - Asks the launched app to go full screen
 - Stays open behind the app, with a button to quit it
 - Blocks Command and Control shortcuts, Fn/Globe combinations, Esc, F3, F4, F11 and media keys

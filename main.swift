@@ -438,7 +438,8 @@ struct Picker: View {
             }
         }
         .padding()
-        .frame(width: 420, height: 360)
+        .frame(width: 420)
+        .frame(minHeight: 300, maxHeight: .infinity)
     }
 }
 
@@ -456,11 +457,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         menu.addItem(item)
         NSApp.mainMenu = menu
 
-        let window = NSWindow(contentViewController: NSHostingController(rootView: Picker()))
+        let content = NSHostingController(rootView: Picker())
+        // Only limit the size, so SwiftUI doesn't override the height the user chose.
+        content.sizingOptions = [.minSize, .maxSize]
+        let window = NSWindow(contentViewController: content)
         window.title = "Kid Mode"
-        window.styleMask = [.titled, .closable, .miniaturizable]
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.setContentSize(NSSize(width: 420, height: 360))
         window.isReleasedWhenClosed = false
         window.center()
+        window.setFrameAutosaveName("launcher")  // restores the last size and position
         KidMode.shared.window = window
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
