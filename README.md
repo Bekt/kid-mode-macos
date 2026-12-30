@@ -10,12 +10,13 @@ It is not a security lock. A determined kid, the power button or a gesture it do
 
 - Keeps a list of apps to launch
 - Asks the launched app to go full screen
+- Stays open behind the app, with a button to quit it
 - Blocks Command and Control shortcuts, Fn/Globe combinations, Esc, F3, F4, F11 and media keys
 - Blocks clicks in the top strip of the screen (menu bar and window buttons)
 - Keeps the pointer out of screen corners
 - Turns off "Swipe between full-screen applications" during a session, then restores it
 - Exits on a 3-second Esc hold, with an on-screen countdown
-- Closes the app it opened; apps that were already open stay open
+- On exit, closes the app it opened; apps that were already open stay open unless you use the quit button
 
 ## Requirements
 
@@ -35,7 +36,7 @@ There is no prebuilt download; build it from source.
 
 1. Click **Add app…** to add games. Web apps made with Safari's **File > Add to Dock** work as entries too.
 2. Press ▶ next to a game.
-3. To leave, **hold Esc for 3 seconds**.
+3. To leave, **hold Esc for 3 seconds**, or click the quit button next to the game in Kid Mode.
 
 ## Development
 

@@ -68,6 +68,8 @@ final class KidMode: ObservableObject {
     @Published var games: [String]
     // The app whose trash button was clicked once and awaits a second click.
     @Published var confirming: String?
+    // The app of the current session, whose play button becomes a quit button.
+    @Published private(set) var running: String?
     @Published var allowed = AXIsProcessTrusted()
     var window: NSWindow!
     private var tap: CFMachPort?
@@ -123,6 +125,8 @@ final class KidMode: ObservableObject {
         guard !active, !launching, AXIsProcessTrusted() else { return }
         guard block() else { return fail("Could not block the keyboard. Check the Accessibility permission.") }
         launching = true
+        running = path
+        confirming = nil
 
         // A game that was already open is left running afterwards.
         let id = Bundle(path: path)?.bundleIdentifier ?? ""
@@ -143,9 +147,6 @@ final class KidMode: ObservableObject {
                 }
                 self.game = app
                 self.openedByUs = !wasRunning
-                self.window.orderOut(nil)
-                // Lets the countdown appear over a full screen game.
-                NSApp.setActivationPolicy(.accessory)
                 self.makeFullScreen(app)
             }
         }
@@ -167,18 +168,27 @@ final class KidMode: ObservableObject {
         }
     }
 
+    // The quit button closes the game even if it was open before the session.
+    func quit() {
+        openedByUs = true
+        stop()
+    }
+
     // A short Esc does nothing; holding it leaves full screen and ends Kid Mode.
     func escape(down: Bool) {
         if !down {
             escHold?.cancel()
             escHold = nil
             countdown.hide()
+            NSApp.setActivationPolicy(.regular)
         } else if escHold == nil {
             let hold = DispatchWorkItem { [unowned self] in
                 if let game { leaveFullScreen(game) }
                 stop()
             }
             escHold = hold
+            // Lets the countdown appear over a full screen game.
+            NSApp.setActivationPolicy(.accessory)
             countdown.show(seconds: 3)
             DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: hold)
         }
@@ -198,6 +208,7 @@ final class KidMode: ObservableObject {
         escHold = nil
         countdown.hide()
         active = false
+        running = nil
         NSApp.setActivationPolicy(.regular)
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -371,6 +382,7 @@ struct Picker: View {
                     Text("Kid Mode: reduce accidental exits by launching your kid apps from here.")
                         .fixedSize(horizontal: false, vertical: true)
                     Button("Add app…") { model.add() }
+                        .disabled(model.running != nil)
                     Text("To leave Kid Mode: hold Esc for 3 seconds")
                         .font(.callout).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -392,10 +404,16 @@ struct Picker: View {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: path))
                     Text(FileManager.default.displayName(atPath: path))
                     Spacer()
-                    Button { model.start(path) } label: { Image(systemName: "play.fill") }
-                        .help("Start")
-                        .accessibilityLabel("Start \(FileManager.default.displayName(atPath: path))")
-                        .disabled(!model.allowed)
+                    if model.running == path {
+                        Button { model.quit() } label: { Image(systemName: "stop.fill") }
+                            .help("Quit")
+                            .accessibilityLabel("Quit \(FileManager.default.displayName(atPath: path))")
+                    } else {
+                        Button { model.start(path) } label: { Image(systemName: "play.fill") }
+                            .help("Start")
+                            .accessibilityLabel("Start \(FileManager.default.displayName(atPath: path))")
+                            .disabled(!model.allowed || model.running != nil)
+                    }
                     if model.confirming == path {
                         Button {
                             model.confirming = nil
@@ -408,10 +426,12 @@ struct Picker: View {
                         .buttonStyle(.borderedProminent)
                         .tint(.red)
                         .help("Click again to remove")
+                        .disabled(model.running != nil)
                         .accessibilityLabel("Confirm removing \(FileManager.default.displayName(atPath: path))")
                     } else {
                         Button { model.confirming = path } label: { Image(systemName: "trash") }
                             .help("Remove from this list")
+                            .disabled(model.running != nil)
                             .accessibilityLabel("Remove \(FileManager.default.displayName(atPath: path))")
                     }
                 }
@@ -451,7 +471,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if KidMode.shared.active { KidMode.shared.stop() }
     }
 
-    // Keep running while the picker is hidden behind a game.
+    // Clicking the Dock icon brings back a launcher closed during a game.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        KidMode.shared.window.makeKeyAndOrderFront(nil)
+        return true
+    }
+
+    // Keep running if the picker is closed during a game.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         !KidMode.shared.active
     }
