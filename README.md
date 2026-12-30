@@ -1,6 +1,8 @@
 # Kid Mode
 
-A small macOS app that reduces accidental exits while a kid plays. Pick an app, press play, and Kid Mode opens it full screen and blocks the usual ways out.
+If you have a keyboard warrior toddler like mine, you can use this small macOS app to let them play open select apps without worrying about accidental exits due to various keyboard clicks or trackpad swipes.
+
+Pick an app, press play, and Kid Mode opens it full screen and blocks the usual ways out.
 
 It is not a security lock. A determined kid, the power button or a gesture it doesn't cover can still get out.
 
@@ -37,6 +39,13 @@ There is no prebuilt download; build it from source.
 1. Click **Add app…** to add games. Web apps made with Safari's **File > Add to Dock** work as entries too.
 2. Press ▶ next to a game.
 3. To leave, **hold Esc for 3 seconds**, or click the quit button next to the game in Kid Mode.
+
+## Toddler games and apps
+
+- TinyFingers: [website](https://tinyfingers.net/), [Mac App Store](https://apps.apple.com/us/app/tinyfingers-toddler-games/id6827595257)
+- Unlocked Dad: [website](https://unlockeddad.com/)
+
+To add a website to Kid Mode, open it in Safari, choose **File > Add to Dock**, then pick it with **Add app…**.
 
 ## Development
 
