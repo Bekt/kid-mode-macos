@@ -66,6 +66,8 @@ final class KidMode: ObservableObject {
     static let shared = KidMode()
 
     @Published var games: [String]
+    // The app whose trash button was clicked once and awaits a second click.
+    @Published var confirming: String?
     @Published var allowed = AXIsProcessTrusted()
     var window: NSWindow!
     private var tap: CFMachPort?
@@ -394,9 +396,24 @@ struct Picker: View {
                         .help("Start")
                         .accessibilityLabel("Start \(FileManager.default.displayName(atPath: path))")
                         .disabled(!model.allowed)
-                    Button { model.remove(path) } label: { Image(systemName: "trash") }
-                        .help("Remove from this list")
-                        .accessibilityLabel("Remove \(FileManager.default.displayName(atPath: path))")
+                    if model.confirming == path {
+                        Button {
+                            model.confirming = nil
+                            model.remove(path)
+                        } label: {
+                            // Wiggles to ask for the second click.
+                            Image(systemName: "trash").foregroundStyle(.white)
+                                .symbolEffect(.wiggle, options: .repeat(.periodic(delay: 0.6)))
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .tint(.red)
+                        .help("Click again to remove")
+                        .accessibilityLabel("Confirm removing \(FileManager.default.displayName(atPath: path))")
+                    } else {
+                        Button { model.confirming = path } label: { Image(systemName: "trash") }
+                            .help("Remove from this list")
+                            .accessibilityLabel("Remove \(FileManager.default.displayName(atPath: path))")
+                    }
                 }
             }
         }
